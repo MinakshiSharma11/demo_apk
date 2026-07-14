@@ -1,3 +1,4 @@
+import 'package:demo_mobilebanking_app/widgets/edit_quick_actions_sheet.dart';
 import 'package:flutter/material.dart';
 import '../../core/state/change_notifier_provider.dart';
 import '../../core/theme/app_colors.dart';
@@ -11,6 +12,9 @@ import '../../widgets/info_sheet.dart';
 import '../../widgets/loan_progress_card.dart';
 import '../../widgets/quick_action_button.dart';
 import '../../widgets/section_header.dart';
+import '../../providers/dashboard_provider.dart';
+import '../../models/quick_action_model.dart';
+
 
 class HomeScreen extends StatefulWidget {
   final VoidCallback onOpenAccounts;
@@ -47,6 +51,8 @@ class _HomeScreenState extends State<HomeScreen> {
     // update the instant a transfer completes, even though HomeScreen is
     // kept alive off-screen inside MainShell's IndexedStack.
     final bankData = ChangeNotifierProvider.of<BankDataProvider>(context);
+    final dashboard =
+    ChangeNotifierProvider.of<DashboardProvider>(context);
     final user = auth.currentUser!;
     final accounts = bankData.accountsForUser(user);
     // final primaryAccount = accounts.firstWhere(
@@ -130,6 +136,26 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
 
           const SizedBox(height: 22),
+          Row(
+  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+  children: [
+    Text(
+      "Quick Actions",
+      style: Theme.of(context).textTheme.titleMedium,
+    ),
+    TextButton.icon(
+      onPressed: () {
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          builder: (_) => const EditQuickActionsSheet(),
+        );
+      },
+      icon: const Icon(Icons.edit_outlined),
+      label: const Text("Edit"),
+    ),
+  ],
+),
           GridView.count(
             crossAxisCount: 4,
             shrinkWrap: true,
@@ -137,29 +163,37 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
             childAspectRatio: 0.78,
-            children: [
-              QuickActionButton(
-                icon: Icons.compare_arrows,
-                label: 'Transfer',
-                onTap: widget.onOpenPayments,
-              ),
-              QuickActionButton(
-                icon: Icons.account_balance_outlined,
-                label: 'Accounts',
-                onTap: widget.onOpenAccounts,
-              ),
-              QuickActionButton(
-                icon: Icons.description_outlined,
-                label: 'Statement',
-                onTap: () => _showStatementInfo(context),
-              ),
-              QuickActionButton(
-                icon: Icons.headset_mic_outlined,
-                label: 'Support',
-                onTap: () => _showSupportInfo(context),
-              ),
-            ],
-          ),
+children: dashboard.quickActions.map<Widget>((action) {
+  switch (action.type) {
+    case QuickActionType.transfer:
+      return QuickActionButton(
+        icon: action.icon,
+        label: action.label,
+        onTap: widget.onOpenPayments,
+      );
+
+    case QuickActionType.accounts:
+      return QuickActionButton(
+        icon: action.icon,
+        label: action.label,
+        onTap: widget.onOpenAccounts,
+      );
+
+    case QuickActionType.statement:
+      return QuickActionButton(
+        icon: action.icon,
+        label: action.label,
+        onTap: () => _showStatementInfo(context),
+      );
+
+    case QuickActionType.support:
+      return QuickActionButton(
+        icon: action.icon,
+        label: action.label,
+        onTap: () => _showSupportInfo(context),
+      );
+  }
+}).toList(),),
           const SectionHeader(title: 'Loans & finance overview'),
           for (final loan in DummyData.loans)
             LoanProgressCard(
