@@ -35,10 +35,28 @@ class ProfileScreen extends StatelessWidget {
             padding: AppDimensions.cardPaddingLarge,
             child: Column(
               children: [
-                CircleAvatar(
-                  radius: 32,
-                  backgroundColor: colors.brandPrimary,
-                  child: Text(auth.initials, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 24)),
+                Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    CircleAvatar(
+                      radius: 32,
+                      backgroundColor: colors.brandPrimary,
+                      backgroundImage: auth.avatarBytes != null
+                          ? MemoryImage(auth.avatarBytes!)
+                          : null,
+                      child: auth.avatarBytes == null
+                          ? Text(
+                              auth.initials,
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 24),
+                            )
+                          : null,
+                    ),
+                    Positioned(
+                      bottom: -2,
+                      right: -2,
+                      child: _AvatarEditButton(onTap: () => _pickAvatar(context, auth)),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 10),
                 Text(auth.displayName, style: AppTextStyles.h3.copyWith(color: colors.fgPrimary)),
@@ -124,6 +142,18 @@ class ProfileScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _pickAvatar(BuildContext context, AuthProvider auth) async {
+    final error = await auth.pickAvatar();
+    if (error != null && context.mounted) {
+      InfoSheet.show(
+        context,
+        icon: Icons.photo_outlined,
+        title: "Couldn't set photo",
+        message: error,
+      );
+    }
+  }
+
   void _confirmLogout(BuildContext context) {
     final colors = context.colors;
     showDialog(
@@ -137,6 +167,36 @@ class ProfileScreen extends StatelessWidget {
         confirmLabel: 'Log out',
         confirmColor: colors.errorFg,
         onConfirm: () => AppNavigation.logout(context),
+      ),
+    );
+  }
+}
+
+/// Small edit badge pinned to the bottom-right of the avatar. Tapping it
+/// opens the device photo gallery directly (no action sheet) per the
+/// gallery-only-for-now decision.
+class _AvatarEditButton extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _AvatarEditButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return ClipOval(
+      child: Material(
+        color: colors.brandPrimary,
+        child: InkWell(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: colors.surface0, width: 2),
+            ),
+            child: const Icon(Icons.image_outlined, size: 14, color: Colors.white),
+          ),
+        ),
       ),
     );
   }

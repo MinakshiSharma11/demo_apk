@@ -47,6 +47,13 @@ class BalanceCard extends StatelessWidget {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        // This card is placed inside a height-constrained SizedBox in
+        // HomeScreen (the carousel's fixed height), and its two rows'
+        // natural content height is shorter than that box - without
+        // spaceBetween, both rows stack at the top and leave a dead gap of
+        // gradient below the account-number row instead of the card's
+        // content "covering" its full height edge to edge.
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -99,7 +106,6 @@ class BalanceCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 20),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

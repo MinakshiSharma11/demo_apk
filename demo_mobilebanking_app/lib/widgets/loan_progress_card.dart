@@ -20,7 +20,7 @@ class LoanProgressCard extends StatelessWidget {
     final isHome = loan.icon == LoanIcon.home;
     final iconBg = isHome ? colors.brand25 : colors.successBg;
     final iconColor = isHome ? colors.brandPrimary : colors.successFg;
-    final barColor = isHome ? colors.brandPrimary : colors.successFg;
+    final barColor = _progressColor(loan.percentPaid, colors);
 
     return AppCard(
       margin: const EdgeInsets.only(bottom: 12),
@@ -73,4 +73,9 @@ class LoanProgressCard extends StatelessWidget {
       ),
     );
   }
+  Color _progressColor(double percent, AppColors colors) {
+  if (percent >= 0.66) return colors.successFg;   // more than 66
+  if (percent >= 0.33) return colors.warningFg;   // 33-65
+  return colors.errorFg;                          // less than 33
+}
 }

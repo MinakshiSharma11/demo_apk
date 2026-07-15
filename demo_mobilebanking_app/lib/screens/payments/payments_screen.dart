@@ -69,6 +69,35 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
     );
   }
 
+  /// Picking "From account" to be the account that's currently selected as
+  /// "To" swaps the two instead of leaving both pointing at the same
+  /// account - without this, the user would have to notice the collision
+  /// themselves and go fix "To" manually (or get blocked at Review time).
+  void _handleFromChanged(AccountModel? value) {
+    if (value == null) return;
+    setState(() {
+      if (value.id == _toId) {
+        _toId = _fromId;
+      }
+      _fromId = value.id;
+    });
+    _validateAmount(value);
+  }
+
+  /// Mirror of [_handleFromChanged] for the "To account" field.
+  void _handleToChanged(AccountModel? value) {
+    if (value == null) {
+      setState(() => _toId = null);
+      return;
+    }
+    setState(() {
+      if (value.id == _fromId) {
+        _fromId = _toId;
+      }
+      _toId = value.id;
+    });
+  }
+
   void _handleReview(BankDataProvider bankData, AccountModel from, AccountModel to) {
     if (from.id == to.id) {
       AppToast.show(context, "From and to accounts can't be the same", type: ToastType.error);
@@ -155,18 +184,14 @@ class _PaymentsScreenState extends State<PaymentsScreen> {
             label: 'From account',
             value: fromAccount,
             accounts: accounts,
-            onChanged: (value) {
-              if (value == null) return;
-              setState(() => _fromId = value.id);
-              _validateAmount(value);
-            },
+            onChanged: _handleFromChanged,
           ),
           const SizedBox(height: 16),
           _AccountDropdownField(
             label: 'To account',
             value: toAccount,
             accounts: accounts,
-            onChanged: (value) => setState(() => _toId = value?.id),
+            onChanged: _handleToChanged,
           ),
           const SizedBox(height: 16),
           Text(
