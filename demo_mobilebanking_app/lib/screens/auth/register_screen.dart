@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/validators.dart';
 import '../../widgets/app_text_field.dart';
 import '../../widgets/app_toast.dart';
 import '../../widgets/primary_button.dart';
@@ -17,6 +18,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _emailController = TextEditingController();
   final _usernameController = TextEditingController();
 
+  String? _mobileError;
+  String? _emailError;
+
   @override
   void dispose() {
     _nameController.dispose();
@@ -27,6 +31,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   void _handleSubmit() {
+    final mobileValid = Validators.isValidIndianMobile(_mobileController.text);
+    final emailValid = Validators.isValidEmail(_emailController.text);
+
+    setState(() {
+      _mobileError = mobileValid ? null : 'Enter a valid 10-digit mobile number.';
+      _emailError = emailValid ? null : 'Please enter a valid email address.';
+    });
+
+    if (!mobileValid || !emailValid) return;
+
     AppToast.show(
       context,
       "Registration request submitted — we'll be in touch shortly",
@@ -61,6 +75,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 icon: Icons.phone_outlined,
                 hint: '+91 00000 00000',
                 keyboardType: TextInputType.phone,
+                errorText: _mobileError,
               ),
               AppTextField(
                 label: 'Email address',
@@ -68,6 +83,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 icon: Icons.mail_outline,
                 hint: 'you@example.com',
                 keyboardType: TextInputType.emailAddress,
+                errorText: _emailError,
               ),
               AppTextField(label: 'Create username', controller: _usernameController, icon: Icons.badge_outlined, hint: 'Choose a username'),
               const SizedBox(height: 4),
